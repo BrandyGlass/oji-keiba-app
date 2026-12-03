@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#28372d"><title>OJI 8BIT - 馬連</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#27352c;color:#263526;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",sans-serif}
+main{max-width:560px;margin:auto;padding:14px 12px 50px}.case{background:#778276;border:7px solid #647064;border-radius:20px 20px 32px 12px;padding:12px}.screen{background:#b8ca98;border:5px solid #3b4639;border-radius:8px;min-height:520px;padding:15px 12px}h1{text-align:center;font:900 28px monospace;letter-spacing:.17em;margin:0}h2{font-size:18px;border-bottom:2px solid #637956;padding-bottom:6px}small,.hint{font-size:12px;color:#485944}.hint{display:block;margin:8px 0}nav,.row,.actions{display:flex;gap:7px;flex-wrap:wrap}nav{margin:16px 0}nav button,.actions button{flex:1}button{background:#3a5841;color:#edf4df;border:2px solid #2b4431;border-radius:7px;padding:10px 12px;font:700 14px inherit;cursor:pointer}button.alt{background:#e0e9c9;color:#30402e}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #fff5b1}label{display:block;font-size:13px;font-weight:700;margin:10px 0 3px}.row>div{flex:1;min-width:85px}input,select,textarea{width:100%;padding:10px;border:2px solid #728868;background:#f6f9ed;border-radius:6px;font:16px sans-serif;color:#1d2b1d}textarea{min-height:80px;resize:vertical}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:11px 0}.grid label{border:1px solid #8da581;font:12px monospace;padding:4px;margin:0}.grid input{padding:6px}.hidden{display:none!important}.notice{border-left:4px solid #587450;background:#dfe9c7;padding:10px;font-size:13px;margin:12px 0}.error{color:#8a3329;font-weight:700}.ticket{padding:8px 11px;background:#e4edcf;border:2px solid #657e5d;display:flex;justify-content:space-between;align-items:center;margin:7px 0}.ticket b{font:900 25px monospace}.ticket span{font:12px monospace}.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stats div{background:#e4edce;padding:10px}.stats b{display:block;font:800 20px monospace}.item{border-bottom:1px solid #829b75;padding:12px 0}.item small{display:block}.item button{padding:4px 8px;font-size:12px}footer{text-align:center;color:#d8e0cb;font-size:11px;margin:14px}#feedback{min-height:20px}@media(min-width:430px){.grid{grid-template-columns:repeat(4,1fr)}}
+</style></head><body><main><div class="case"><div class="screen"><h1>OJI 8BIT</h1><p style="text-align:center;font:12px monospace">QUINELLA / 馬連 v0.1</p>
+<nav><button data-tab="predict">予想</button><button data-tab="history">成績</button><button data-tab="help">説明</button></nav>
+<section id="predict"><h2>レース</h2><div class="row"><div><label for="date">開催日</label><input id="date" type="date"></div><div><label for="venue">競馬場</label><select id="venue"><option>東京</option><option>中山</option><option>京都</option><option>阪神</option><option>中京</option><option>新潟</option><option>福島</option><option>小倉</option><option>札幌</option><option>函館</option></select></div><div><label for="race">R</label><select id="race"></select></div></div>
+<label for="count">出走頭数</label><select id="count"></select><h2>単勝オッズ</h2><span class="hint">全頭のオッズを馬番順で入力。人気順ではありません。カンマ・スペース・改行区切りでまとめて貼り付けもできます。</span>
+<textarea id="bulk" placeholder="例: 2.8, 3.5, 5.2, 8.0, 12, 18, 30, 50"></textarea><button class="alt" id="apply">まとめて反映</button><div class="grid" id="odds"></div>
+<div class="actions"><button id="analyze">買い目を出す</button></div><p class="error" id="err" role="alert"></p>
+<div id="output" class="hidden"><h2>馬連の買い目</h2><div id="tickets"></div><div class="notice" id="disclaimer"></div><h2>結果と収支</h2>
+<div class="row"><div><label for="status">結果</label><select id="status"><option value="pending">未確定</option><option value="hit">的中</option><option value="miss">ハズレ</option><option value="skip">未購入</option></select></div><div><label for="stake">購入金額合計（円）</label><input id="stake" type="number" min="0" step="100" value="0" inputmode="numeric"></div></div>
+<div id="winFields" class="hidden"><label for="winTicket">的中した買い目</label><select id="winTicket"></select><div class="row"><div><label for="winStake">その買い目の購入額（円）</label><input id="winStake" type="number" min="100" step="100" inputmode="numeric"></div><div><label for="winOdds">確定馬連オッズ（倍）</label><input id="winOdds" type="number" min="1.1" step="0.1" inputmode="decimal"></div></div></div>
+<p class="notice" id="calcResult">結果を入力してください。</p><button id="save">レースを保存</button><p class="error" id="feedback" role="status"></p></div></section>
+<section id="history" class="hidden"><h2>累計成績</h2><div class="stats"><div><small>累計収支</small><b id="profit">―</b></div><div><small>回収率</small><b id="roi">―</b></div><div><small>的中率</small><b id="hitRate">―</b></div><div><small>購入済みレース数</small><b id="n">0</b></div></div><p class="hint" id="totals"></p><h2>履歴</h2><div id="list"></div><div class="actions"><button class="alt" id="csv">CSV出力</button><button class="alt" id="clear">全削除</button></div></section>
+<section id="help" class="hidden"><h2>使い方</h2><p>1. 開催日・競馬場・レースを選択。全馬の単勝オッズを入力します。<br>2. 買い目を計算します。<br>3. レース終了後、的中・ハズレ・未購入を選び、購入額とオッズを記録します。</p><h2>推測モデル</h2><p>単勝オッズの逆数を合計1に正規化し暫定勝率を算出。ハーヴィル式で馬連確率を計算し、勝率最上位馬からオッズ上位の相手馬へ流します。人気順の隣接オッズ比が1.8以上の最大断層があればそこで区切り、最大5点とします。</p><div class="notice">『的中ラッシュ』の内部ロジックは不明です。本モデルは推測による未検証の試作品です。馬連の実際の市場オッズを入力しないため期待値は判定できず、利益を保証しません。表示は買い目候補です。</div><h2>保存</h2><p>端末内ブラウザに保存します。別端末とは同期しません。履歴消去でデータを失うためCSVバックアップを推奨します。実購入と未購入は分けて記録し、未確定を0円払戻とみなしません。</p></section>
+</div></div><footer>OJI 8BIT · 試作版 · 既存のおじ式4.5.1とは別モデル</footer></main>
+<script>
+"use strict";
+const $=x=>document.getElementById(x),KEY="oji8bit.v01.races";
+let current=null;
+for(let i=1;i<=12;i++)$("race").add(new Option(i+"R",i));
+for(let i=3;i<=18;i++)$("count").add(new Option(i+"頭",i));
+$("count").value="16";$("race").value="11";$("date").value=new Date().toLocaleDateString("sv-SE");
+function reset(){current=null;$("output").classList.add("hidden");$("err").textContent=""}
+function draw(){let prev=[...document.querySelectorAll(".odd")].map(e=>e.value);$("odds").replaceChildren();for(let i=0;i<+$("count").value;i++){let l=document.createElement("label");l.textContent=(i+1)+"番";let e=document.createElement("input");e.type="number";e.min="1.1";e.step=".1";e.inputMode="decimal";e.className="odd";e.value=prev[i]||"";e.setAttribute("aria-label",(i+1)+"番の単勝オッズ");l.append(e);$("odds").append(l)}reset()}
+$("count").onchange=draw;draw();
+$("odds").addEventListener("input",reset);
+["date","venue","race"].forEach(k=>$(k).addEventListener("change",reset));
+$("apply").onclick=()=>{let s=$("bulk").value.trim().split(/[\s,，、]+/).filter(Boolean);if(s.length!==+$("count").value){$("err").textContent="出走頭数と入力個数が一致しません（"+s.length+"個）。";return}if(s.some(x=>!Number.isFinite(+x)||+x<=1)){$("err").textContent="1.0倍を超える数値を入力してください。";return}[...document.querySelectorAll(".odd")].forEach((e,i)=>e.value=s[i]);reset()};
+function model(odds){let q=odds.map(o=>1/o),sum=q.reduce((a,b)=>a+b,0),p=q.map(x=>x/sum);
+let axis=p.indexOf(Math.max(...p)),rest=odds.map((o,i)=>({i,o})).filter(x=>x.i!==axis).sort((a,b)=>a.o-b.o||a.i-b.i),cut=Math.min(rest.length,5),gap=1.8,best=gap;
+for(let i=1;i<Math.min(rest.length,7);i++){let r=rest[i].o/rest[i-1].o;if(r>best){best=r;cut=i}}
+cut=Math.max(1,Math.min(5,cut));
+let bets=rest.slice(0,cut).map(x=>({a:axis+1,b:x.i+1,p:p[axis]*p[x.i]/(1-p[axis])+p[x.i]*p[axis]/(1-p[x.i])})).sort((a,b)=>b.p-a.p);
+return {axis:axis+1,bets}}
+$("analyze").onclick=()=>{let elems=[...document.querySelectorAll(".odd")],odds=elems.map(e=>+e.value);
+if(elems.some(e=>e.value.trim()==="")||odds.some(o=>!Number.isFinite(o)||o<=1)){$("err").textContent="全頭の単勝オッズ（1.0倍超）を入力してください。";return}
+let m=model(odds);current={date:$("date").value,venue:$("venue").value,race:+$("race").value,odds,picks:m.bets,model:"Harville and odds gap v0.1"};
+$("tickets").replaceChildren();$("winTicket").replaceChildren();
+for(let x of m.bets){let el=document.createElement("div"),b=document.createElement("b"),s=document.createElement("span");el.className="ticket";b.textContent=String(x.a).padStart(2,"0")+"－"+String(x.b).padStart(2,"0");s.textContent="馬連";el.append(b,s);$("tickets").append(el);$("winTicket").add(new Option(x.a+"－"+x.b,x.a+"-"+x.b))}
+$("disclaimer").textContent=m.axis+"番軸・"+m.bets.length+"点。買い目候補のみ。期待回収率は不明。";
+$("status").value="pending";$("stake").value="0";$("winStake").value="";$("winOdds").value="";$("feedback").textContent="";$("output").classList.remove("hidden");updateMoney();$("output").scrollIntoView({block:"start",behavior:"smooth"})};
+function compute(){let state=$("status").value,total=+$("stake").value;if(state==="skip")return {state,total:null,payout:null,profit:null};
+if($("stake").value===""||!Number.isInteger(total)||total<0||total%100!==0)return {error:"購入金額は100円単位で入力してください。"};
+if(state==="pending")return {state,total,payout:null,profit:null};
+if(!total)return {error:"的中・ハズレ時は購入金額を入力してください。"};
+if(state==="miss")return {state,total,payout:0,profit:-total};
+let winStake=+$("winStake").value,winOdds=+$("winOdds").value;
+if($("winStake").value===""||!Number.isInteger(winStake)||winStake<100||winStake>total||winStake%100)return {error:"的中買い目の購入金額を正しく入力してください。"};
+if($("winOdds").value===""||!Number.isFinite(winOdds)||winOdds<=1)return {error:"確定オッズを正しく入力してください。"};
+let payout=Math.floor(winStake*winOdds/10)*10;
+return {state,total,winTicket:$("winTicket").value,winStake,winOdds,payout,profit:payout-total}}
+function yen(n){return (n>0?"+":"")+n.toLocaleString("ja-JP")+"円"}
+function updateMoney(){$("winFields").classList.toggle("hidden",$("status").value!=="hit");let x=compute();$("calcResult").textContent=x.error||((x.state==="skip")?"未購入（収支対象外）":x.state==="pending"?"結果確定前は収支集計から除外します。":"払戻 "+x.payout.toLocaleString()+"円 / 収支 "+yen(x.profit))}
+["status","stake","winTicket","winStake","winOdds"].forEach(k=>{$(k).addEventListener("input",updateMoney);$(k).addEventListener("change",updateMoney)});
+function read(){try{let o=JSON.parse(localStorage.getItem(KEY)||"[]");return Array.isArray(o)?o:[]}catch{return []}}
+function write(rows){localStorage.setItem(KEY,JSON.stringify(rows))}
+$("save").onclick=()=>{if(!current)return;let x=compute();if(x.error){$("feedback").textContent=x.error;return}if(!current.date){$("feedback").textContent="開催日を設定してください。";return}let id=current.date+"|"+current.venue+"|"+current.race,rows=read(),idx=rows.findIndex(x=>x.id===id);
+if(idx>=0&&!confirm("同じ開催日・競馬場・Rの記録を上書きしますか？"))return;
+let item={...current,...x,id,stored:new Date().toISOString()};if(idx>=0)rows[idx]=item;else rows.push(item);
+try{write(rows);$("feedback").textContent="保存しました。成績画面で確認できます。"}catch(e){$("feedback").textContent="保存できませんでした。ブラウザの保存設定を確認してください。"}};
+function history(){let rows=read().sort((a,b)=>b.date.localeCompare(a.date)||b.race-a.race),bets=rows.filter(x=>x.state==="hit"||x.state==="miss"),wins=bets.filter(x=>x.state==="hit").length;
+let total=bets.reduce((s,x)=>s+x.total,0),payout=bets.reduce((s,x)=>s+x.payout,0);
+$("profit").textContent=bets.length?yen(payout-total):"―";$("roi").textContent=total?(100*payout/total).toFixed(1)+"%":"―";$("hitRate").textContent=bets.length?(100*wins/bets.length).toFixed(1)+"%":"―";$("n").textContent=bets.length;
+$("totals").textContent="総購入額 "+total.toLocaleString()+"円 / 総払戻 "+payout.toLocaleString()+"円 / 的中 "+wins+"R / 未確定 "+rows.filter(x=>x.state==="pending").length+"R";
+$("list").replaceChildren();if(!rows.length){$("list").textContent="まだ記録はありません。";return}
+for(let row of rows){let el=document.createElement("div"),name=document.createElement("b"),details=document.createElement("small"),del=document.createElement("button");el.className="item";name.textContent=row.date+" "+row.venue+" "+row.race+"R";details.textContent=({hit:"的中",miss:"ハズレ",pending:"未確定",skip:"未購入"}[row.state]||"?")+" / "+row.picks.map(p=>p.a+"-"+p.b).join("、")+" / "+(row.profit===null?"収支未確定":yen(row.profit));del.className="alt";del.textContent="削除";del.onclick=()=>{if(confirm(name.textContent+" の記録を削除しますか？")){write(read().filter(x=>x.id!==row.id));history()}};el.append(name,details,del);$("list").append(el)}}
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("section").forEach(s=>s.classList.add("hidden"));$(b.dataset.tab).classList.remove("hidden");if(b.dataset.tab==="history")history()});
+$("csv").onclick=()=>{let rows=read();if(!rows.length){alert("記録がありません。");return}let fields=["date","venue","race","model","odds","picks","state","total","winTicket","winStake","winOdds","payout","profit","stored"],esc=x=>'"'+String(x===null||x===undefined?"":typeof x==="object"?JSON.stringify(x):x).replaceAll('"','""')+'"';
+let text="\uFEFF"+[fields.join(","),...rows.map(r=>fields.map(f=>esc(r[f])).join(","))].join("\r\n"),url=URL.createObjectURL(new Blob([text],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");a.href=url;a.download="oji8bit.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+$("clear").onclick=()=>{if(confirm("保存された全履歴を削除しますか？元に戻せません。")){localStorage.removeItem(KEY);history()}};
+</script></body></html>
