@@ -4,7 +4,7 @@
 *{box-sizing:border-box}body{margin:0;background:#27352c;color:#263526;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",sans-serif}
 main{max-width:560px;margin:auto;padding:14px 12px 50px}.case{background:#778276;border:7px solid #647064;border-radius:20px 20px 32px 12px;padding:12px}.screen{background:#b8ca98;border:5px solid #3b4639;border-radius:8px;min-height:520px;padding:15px 12px}h1{text-align:center;font:900 28px monospace;letter-spacing:.17em;margin:0}h2{font-size:18px;border-bottom:2px solid #637956;padding-bottom:6px}small,.hint{font-size:12px;color:#485944}.hint{display:block;margin:8px 0}nav,.row,.actions{display:flex;gap:7px;flex-wrap:wrap}nav{margin:16px 0}nav button,.actions button{flex:1}button{background:#3a5841;color:#edf4df;border:2px solid #2b4431;border-radius:7px;padding:10px 12px;font:700 14px inherit;cursor:pointer}button.alt{background:#e0e9c9;color:#30402e}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #fff5b1}label{display:block;font-size:13px;font-weight:700;margin:10px 0 3px}.row>div{flex:1;min-width:85px}input,select,textarea{width:100%;padding:10px;border:2px solid #728868;background:#f6f9ed;border-radius:6px;font:16px sans-serif;color:#1d2b1d}textarea{min-height:80px;resize:vertical}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:11px 0}.grid label{border:1px solid #8da581;font:12px monospace;padding:4px;margin:0}.grid input{padding:6px}.hidden{display:none!important}.notice{border-left:4px solid #587450;background:#dfe9c7;padding:10px;font-size:13px;margin:12px 0}.error{color:#8a3329;font-weight:700}.ticket{padding:8px 11px;background:#e4edcf;border:2px solid #657e5d;display:flex;justify-content:space-between;align-items:center;margin:7px 0}.ticket b{font:900 25px monospace}.ticket label{margin:0;font-size:12px;text-align:right}.ticket input{width:110px;padding:6px;font-size:16px}.verdict{font-size:18px;font-weight:800;margin:12px 0}.verdict small{display:block;font-size:12px;font-weight:400;margin-top:7px}.ticket span{font:12px monospace}.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stats div{background:#e4edce;padding:10px}.stats b{display:block;font:800 20px monospace}.item{border-bottom:1px solid #829b75;padding:12px 0}.item small{display:block}.item button{padding:4px 8px;font-size:12px}footer{text-align:center;color:#d8e0cb;font-size:11px;margin:14px}#feedback{min-height:20px}@media(min-width:430px){.grid{grid-template-columns:repeat(4,1fr)}}
 section#predict > .row:first-of-type{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}section#predict > .row:first-of-type > div{min-width:0}section#predict > .row:first-of-type > div:first-child{grid-column:1/-1}input[type=date]{display:block;min-width:0;max-width:100%;-webkit-appearance:none;appearance:none}
-</style></head><body><main><div class="case"><div class="screen"><h1>OJI 8BIT</h1><p style="text-align:center;font:12px monospace">QUINELLA / 馬連 v0.5</p>
+</style></head><body><main><div class="case"><div class="screen"><h1>OJI 8BIT</h1><p style="text-align:center;font:12px monospace">QUINELLA / 馬連 v0.6 TEST</p>
 <nav><button data-tab="predict">予想</button><button data-tab="history">成績</button><button data-tab="help">説明</button></nav>
 <section id="predict"><h2>レース</h2><div class="row"><div><label for="date">開催日</label><input id="date" type="date"></div><div><label for="venue">競馬場</label><select id="venue"><option>東京</option><option>中山</option><option>京都</option><option>阪神</option><option>中京</option><option>新潟</option><option>福島</option><option>小倉</option><option>札幌</option><option>函館</option></select></div><div><label for="race">R</label><select id="race"></select></div></div>
 <label for="count">出走頭数</label><select id="count"></select><h2>単勝オッズ</h2><span class="hint">全頭のオッズを馬番順で入力。人気順ではありません。カンマ・スペース・改行区切りでまとめて貼り付けもできます。</span>
@@ -15,8 +15,8 @@ section#predict > .row:first-of-type{display:grid;grid-template-columns:minmax(0
 <div id="winFields" class="hidden"><label for="winTicket">的中した買い目</label><select id="winTicket"></select><div class="row"><div><label for="winStake">その買い目の購入額（円）</label><input id="winStake" type="number" min="100" step="100" inputmode="numeric"></div><div><label for="winOdds">確定馬連オッズ（倍）</label><input id="winOdds" type="number" min="1.1" step="0.1" inputmode="decimal"></div></div></div>
 <p class="notice" id="calcResult">結果を入力してください。</p><button id="save">レースを保存</button><button class="alt hidden" id="cancelEdit">編集を中止</button><p class="error" id="feedback" role="status"></p></div></section>
 <section id="history" class="hidden"><h2>累計成績</h2><div class="stats"><div><small>累計収支</small><b id="profit">―</b></div><div><small>回収率</small><b id="roi">―</b></div><div><small>的中率</small><b id="hitRate">―</b></div><div><small>購入済みレース数</small><b id="n">0</b></div></div><p class="hint" id="totals"></p><h2>履歴</h2><p class="hint">保存済みのレースは「収支入力・修正」で開き、あとから結果と購入金額を登録できます。</p><div id="list"></div><div class="actions"><button class="alt" id="csv">CSV出力</button><button class="alt" id="clear">全削除</button></div></section>
-<section id="help" class="hidden"><h2>使い方</h2><p>1. 開催日・競馬場・レースを選択。全馬の単勝オッズを入力します。<br>2. 単勝オッズから馬連の買い目を表示します。<br>3. レース終了後、的中・ハズレ・未購入を選び、購入額とオッズを記録します。保存後も「成績」→「収支入力・修正」から再入力できます。未確定のまま保存して、後日確定させることもできます。</p><h2>推測モデル</h2><p>各馬の単勝オッズの逆数から相対支持率を計算します。上位馬の支持集中と人気間の断層から軸を選び、相手は本線と断層前後から選出します。軸に十分な相対的優位がなく、有力馬グループも分けられない場合は「買い目なし」。最大3点。判定基準は暫定値で、過去成績による最適化は行っていません。ハーヴィル式で候補の推定馬連確率も計算しますが、馬連オッズを入力しないため利益期待値は推定できません。</p><div class="notice">『的中ラッシュ』の内部ロジックは不明です。本モデルはオッズ構造に基づく独自の未検証試作品です。目標的中率30～40％・回収率105％は達成保証のない研究目標です。馬連市場のオッズを使わないため購入価値は判定できません。「買い目なし」は構造条件未達であり、期待収益がマイナスと判定した意味ではありません。</div><h2>保存</h2><p>端末内ブラウザに保存します。別端末とは同期しません。履歴消去でデータを失うためCSVバックアップを推奨します。実購入と未購入は分けて記録し、未確定を0円払戻とみなしません。</p></section>
-</div></div><footer>OJI 8BIT · 試作版 · 既存のおじ式4.5.1とは別モデル</footer></main>
+<section id="help" class="hidden"><h2>使い方</h2><p>1. 開催日・競馬場・レースを選択。全馬の単勝オッズを入力します。<br>2. 単勝オッズから馬連の買い目を表示します。<br>3. レース終了後、的中・ハズレ・未購入を選び、購入額とオッズを記録します。保存後も「成績」→「収支入力・修正」から再入力できます。未確定のまま保存して、後日確定させることもできます。</p><h2>推測モデル</h2><p>各馬の単勝オッズの逆数から相対支持率を計算します。上位馬の支持集中と人気間の断層から軸を選び、相手は本線と断層前後から選出します。軸に十分な相対的優位がなく、有力馬グループも分けられない場合は「買い目なし」。最大3点。この試験版は軸独立性1.50倍以上・相手断層1.80倍以上・正規化支持率17%以上を用います。3頭ボックス条件は据え置きです。基準は2026年12月5日の事後検証を踏まえた暫定値で、将来の回収率は未検証です。ハーヴィル式で候補の推定馬連確率も計算しますが、馬連オッズを入力しないため利益期待値は推定できません。</p><div class="notice">『的中ラッシュ』の内部ロジックは不明です。本モデルはオッズ構造に基づく独自の未検証試作品です。目標的中率30～40％・回収率105％は達成保証のない研究目標です。馬連市場のオッズを使わないため購入価値は判定できません。「買い目なし」は構造条件未達であり、期待収益がマイナスと判定した意味ではありません。</div><h2>保存</h2><p>端末内ブラウザに保存します。別端末とは同期しません。履歴消去でデータを失うためCSVバックアップを推奨します。実購入と未購入は分けて記録し、未確定を0円払戻とみなしません。</p></section>
+</div></div><footer>OJI 8BIT v0.6試験版 · 既存のおじ式4.5.1とは別モデル</footer></main>
 <script>
 "use strict";
 const $=x=>document.getElementById(x),KEY="oji8bit.v01.races";
@@ -30,7 +30,7 @@ $("count").onchange=draw;draw();
 $("odds").addEventListener("input",reset);
 ["date","venue","race"].forEach(k=>$(k).addEventListener("change",reset));
 $("apply").onclick=()=>{let s=$("bulk").value.trim().split(/[\s,，、]+/).filter(Boolean);if(s.length!==+$("count").value){$("err").textContent="出走頭数と入力個数が一致しません（"+s.length+"個）。";return}if(s.some(x=>!Number.isFinite(+x)||+x<=1)){$("err").textContent="1.0倍を超える数値を入力してください。";return}[...document.querySelectorAll(".odd")].forEach((e,i)=>e.value=s[i]);reset()};
-// OJI 8BIT v0.4: provisional, deterministic odds-structure selection.
+// OJI 8BIT v0.6 test: relaxed axis and gap thresholds; unvalidated.
 // This is a research model, not a proven betting edge. Popularity ties use horse number.
 function model(odds){
   const horses=odds.map((o,i)=>({i:i+1,o,raw:1/o}))
@@ -38,7 +38,7 @@ function model(odds){
   const sum=horses.reduce((s,h)=>s+h.raw,0);
   horses.forEach(h=>h.p=h.raw/sum);
   const ratios=horses.slice(1).map((h,i)=>({after:i+1,ratio:h.o/horses[i].o}));
-  const breaks=ratios.filter(g=>g.ratio>=2&&g.after<=Math.min(8,horses.length-1));
+  const breaks=ratios.filter(g=>g.ratio>=1.8&&g.after<=Math.min(8,horses.length-1));
   const first=horses[0],second=horses[1],lead=second.o/first.o;
   // A clear relative favorite can be used as an axis even at 4.0 odds.
   // For a tightly grouped top three, use a 3-horse box if they are separated
@@ -52,7 +52,7 @@ function model(odds){
     return {bets,reason:"上位3頭が近接し、3番人気の後ろに断層があるため3頭ボックス"};
   }
   // Relative support concentration + visible odds break.
-  const axisQualified=lead>=1.65&&first.p>=0.17;
+  const axisQualified=lead>=1.50&&first.p>=0.17;
   const usableBreaks=breaks.filter(g=>g.after>=2);
   if(!axisQualified||!usableBreaks.length){
     return {bets:[],reason:!axisQualified?"軸の相対支持率・独立性が基準未達":"有力馬グループを分ける断層が見つからない"};
@@ -78,7 +78,7 @@ function quinella(p,q){
 }
 $("analyze").onclick=()=>{let elems=[...document.querySelectorAll(".odd")],odds=elems.map(e=>+e.value);
 if(elems.some(e=>e.value.trim()==="")||odds.some(o=>!Number.isFinite(o)||o<=1)){$("err").textContent="全頭の単勝オッズ（1.0倍超）を入力してください。";return}
-let m=model(odds);editingId=null;$("cancelEdit").classList.add("hidden");$("save").textContent="レースを保存";current={date:$("date").value,venue:$("venue").value,race:+$("race").value,odds,picks:m.bets,model:"OJI 8BIT odds structure v0.4"};
+let m=model(odds);editingId=null;$("cancelEdit").classList.add("hidden");$("save").textContent="レースを保存";current={date:$("date").value,venue:$("venue").value,race:+$("race").value,odds,picks:m.bets,model:"OJI 8BIT odds structure v0.6 test (axis 1.50, gap 1.80)"};
 $("tickets").replaceChildren();$("winTicket").replaceChildren();$("modelNote").textContent=m.reason;
 if(!m.bets.length){let no=document.createElement("div");no.className="ticket";no.textContent="買い目なし";$("tickets").append(no)}
 for(let x of m.bets){let el=document.createElement("div"),b=document.createElement("b"),s=document.createElement("span");el.className="ticket";b.textContent=String(x.a).padStart(2,"0")+"－"+String(x.b).padStart(2,"0");s.textContent="馬連";el.append(b,s);$("tickets").append(el);$("winTicket").add(new Option(x.a+"－"+x.b,x.a+"-"+x.b))}
